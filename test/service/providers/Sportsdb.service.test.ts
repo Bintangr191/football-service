@@ -24,15 +24,15 @@ beforeEach(() => {
 })
 
 describe("SportsDBService.searchTeam", () => {
-  it("pakai env.sportsDbUrl + query string inline (bukan axios params)", async () => {
+  it("pakai env.sportsDbUrl dengan axios params dan timeout", async () => {
     mockAxiosGet.mockResolvedValue({ data: { teams: [{ strTeam: "Arsenal" }] } })
 
     const result = await SportsDBService.searchTeam("Arsenal")
 
     expect(result).toEqual({ teams: [{ strTeam: "Arsenal" }] })
     expect(mockAxiosGet).toHaveBeenCalledWith(
-      `${SPORTSDB_ENV_URL}/searchteams.php?t=Arsenal`,
-      { timeout: 8000 }
+      `${SPORTSDB_ENV_URL}/searchteams.php`,
+      { params: { t: "Arsenal" }, timeout: 8000 }
     )
   })
 })
@@ -80,7 +80,7 @@ describe("SportsDBService.getPlayersByTeamId", () => {
 })
 
 describe("SportsDBService.getPlayerImage", () => {
-  it("return thumb & cutout kalau player ditemukan (perhatian: tidak ada timeout di kode asli)", async () => {
+  it("return thumb & cutout kalau player ditemukan dengan timeout", async () => {
     mockAxiosGet.mockResolvedValue({
       data: { player: [{ strThumb: "thumb.png", strCutout: "cutout.png" }] },
     })
@@ -88,9 +88,9 @@ describe("SportsDBService.getPlayerImage", () => {
     const result = await SportsDBService.getPlayerImage("Bukayo Saka")
 
     expect(result).toEqual({ thumb: "thumb.png", cutout: "cutout.png" })
-    // kode asli getPlayerImage cuma kirim params, tanpa timeout -> dites persis begini
     expect(mockAxiosGet).toHaveBeenCalledWith(`${SPORTSDB_HARDCODED_URL}/searchplayers.php`, {
       params: { p: "Bukayo Saka" },
+      timeout: 8000
     })
   })
 

@@ -16,7 +16,7 @@
 
 Football Service bertanggung jawab menyediakan **data sepak bola real-time** dan menyimpan **preferensi pengguna** (tim favorit & riwayat tim yang dilihat). Data sepak bola diambil dari dua API eksternal: [football-data.org](https://www.football-data.org/) dan [TheSportsDB](https://www.thesportsdb.com/).
 
-Service ini **tidak dapat diakses langsung** oleh klien — semua request harus melalui [API Gateway](../../api-gateway) yang sudah memverifikasi JWT dan menyisipkan informasi user ke header.
+Service ini **tidak dapat diakses langsung** oleh klien — semua request harus melalui [API Gateway](https://github.com/Bintangr191/api-gateway) yang sudah memverifikasi JWT dan menyisipkan informasi user ke header.
 
 ---
 
@@ -90,23 +90,40 @@ controllers/
 ## 🗄️ Database Schema (MongoDB)
 
 ```prisma
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
 model FavoriteTeam {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId    String   // dari x-user-id header
-  teamId    String
-  teamName  String
-  teamLogo  String?
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  userId String // dari x-user-id header
+
+  teamId   String
+  teamName String
+  teamLogo String?
+
   createdAt DateTime @default(now())
-  @@unique([userId, teamId])  // satu user tidak bisa favorit tim yang sama dua kali
+
+  @@unique([userId, teamId]) // satu user tidak bisa favorit tim yang sama dua kali
 }
 
 model RecentViewedTeam {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId    String
-  teamId    String
-  teamName  String
-  teamLogo  String?
-  viewedAt  DateTime @default(now())
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  userId String
+
+  teamId   String
+  teamName String
+  teamLogo String?
+
+  viewedAt DateTime @default(now())
 }
 ```
 
@@ -217,6 +234,8 @@ docker build -t football-service .
 docker run -p 3002:3002 --env-file .env football-service
 ```
 
+> 💡 `schema.prisma` sudah mengatur `binaryTargets = ["native", "linux-musl-openssl-3.0.x"]`, jadi Prisma Client tetap bisa jalan baik di image Docker berbasis Alpine (musl) maupun di lingkungan development biasa (native). Jika base image Dockerfile diganti ke distro lain, tambahkan binary target yang sesuai lalu jalankan ulang `bunx prisma generate`.
+
 ### Menjalankan Tests
 
 ```bash
@@ -301,8 +320,9 @@ Repositori ini adalah bagian dari ekosistem **Football Community App Backend**:
 
 | Repositori | Peran |
 |---|---|
-| [api-gateway](#) | Entry point & traffic router |
-| [auth-service](#) | Autentikasi, profil, biometric |
+| [api-gateway](https://github.com/Bintangr191/api-gateway) | Entry point & traffic router |
+| [auth-service](https://github.com/Bintangr191/auth-service) | Autentikasi, profil, biometric |
 | **football-service** ← *Kamu di sini* | Data liga, tim, jadwal, favorit |
-| [forum-service](#) | Post, komentar, voting |
-| [notification-service](#) | Email OTP via RabbitMQ |
+| [forum-service](https://github.com/Bintangr191/forum-service) | Post, komentar, voting |
+| [report-service](https://github.com/Bintangr191/report-service) | Laporan post/komentar/pengguna |
+| [notification-service](https://github.com/Bintangr191/notification-service) | Email OTP via RabbitMQ |

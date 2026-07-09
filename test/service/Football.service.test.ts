@@ -602,7 +602,7 @@ describe("FootballService.searchTeam", () => {
     expect(result.teams).toEqual([
       { id: "1", name: "Arsenal", badge: "a.png", league: "Premier League", country: "England" },
     ])
-    expect(mockAxiosGet).toHaveBeenCalledWith(`${SPORTSDB_BASE}/searchteams.php?t=arsenal`, { timeout: 8000 })
+    expect(mockAxiosGet).toHaveBeenCalledWith(`${SPORTSDB_BASE}/searchteams.php`, { params: { t: "arsenal" }, timeout: 8000 })
     expect(mockSetCache).toHaveBeenCalledWith("search:arsenal", result, 60 * 30)
   })
 
@@ -675,7 +675,7 @@ describe("FootballService.getPlayerDetail", () => {
 
     expect(result.photo).toBe("thumb.png")
     expect(result.team).toEqual({ id: 10, name: "Team A", crest: "a.png" })
-    expect(mockAxiosGet).toHaveBeenNthCalledWith(2, `${SPORTSDB_BASE}/searchplayers.php`, { params: { p: "Player A" } })
+    expect(mockAxiosGet).toHaveBeenNthCalledWith(2, `${SPORTSDB_BASE}/searchplayers.php`, { params: { p: "Player A" }, timeout: 8000 })
   })
 
   it("photo null kalau SportsDB tidak menemukan gambar, team null kalau currentTeam kosong", async () => {
